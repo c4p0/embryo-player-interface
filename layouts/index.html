@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMBRYO PLAYER</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #000;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 1em;
+        }
+        
+        .embryo-player {
+            width: 100%;
+            max-width: 25em;
+            background-color: #1a1a1a;
+            padding: 1em;
+            margin: 0 auto;
+            border-radius: 0.5em;
+            box-shadow: 0 0 1em rgba(0, 0, 0, 0.5);
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.6em;
+            width: 100%;
+        }
+        
+        .knob-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            aspect-ratio: 1/1;
+        }
+        
+        .knob-label {
+            font-size: 0.9em;
+            margin-bottom: 0.3em;
+            color: #cccccc;
+            text-align: center;
+            height: 2.4em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .knob-square {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .control-knob {
+            width: 70%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: #000;
+            border: 0.125em solid #fff;
+            position: relative;
+        }
+        
+        .knob-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40%;
+            height: 0.125em;
+            background-color: #fff;
+            transform-origin: left center;
+            transform: translateY(-50%) rotate(45deg);
+        }
+        
+        .knob-value {
+            font-size: 0.9em;
+            color: #ffffff;
+            background: #222;
+            padding: 0.3em 0.4em;
+            border-radius: 0.25em;
+            border: 0.0625em solid #aaaaaa;
+            width: 80%;
+            text-align: center;
+            margin-top: 0.3em;
+        }
+        
+        .controls-container {
+            grid-column: 1 / span 4;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6em;
+            margin: 0.6em 0;
+        }
+        
+        .control-display-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 0.125em solid #ffffff;
+            border-radius: 0.3em;
+            padding: 0.5em 0.3em;
+        }
+        
+        .control-display-label {
+            font-size: 0.9em;
+            margin-bottom: 0.5em;
+            color: #cccccc;
+            text-align: center;
+        }
+        
+        .control-value-container {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .arrow-button {
+            background: #333;
+            border: 0.0625em solid #555;
+            color: #fff;
+            width: 1.8em;
+            height: 1.8em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 0.25em;
+            font-size: 0.9em;
+            user-select: none;
+        }
+        
+        .arrow-button:hover {
+            background: #444;
+        }
+        
+        .control-display-value {
+            font-size: 1em;
+            font-weight: bold;
+            color: #ffffff;
+            width: 3em;
+            text-align: center;
+            padding: 0.3em;
+            background: #333;
+            border-radius: 0.3em;
+            border: 0.0625em solid #555;
+            margin: 0 0.25em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .step-button {
+            background-color: #222;
+            border: 0.125em solid #ffffff;
+            border-radius: 0.3em;
+            aspect-ratio: 1/1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #ffffff;
+            text-align: center;
+            padding: 0.4em;
+            line-height: 1.2;
+            width: 100%;
+        }
+        
+        .step-button:hover {
+            background-color: #444;
+        }
+        
+        .step-button.active {
+            background-color: #ffffff;
+            color: #000;
+            box-shadow: 0 0 0.6em rgba(255, 255, 255, 0.7);
+        }
+        
+        .toggle-button.active {
+            background-color: #ffffff;
+            color: #000;
+            box-shadow: 0 0 0.6em rgba(255, 255, 255, 0.7);
+        }
+        
+        .symbol-button {
+            font-size: 1.4em;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .icon-text-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .button-icon {
+            font-size: 1.2em;
+            margin-bottom: 0.2em;
+        }
+        
+        .button-text {
+            font-size: 0.9em;
+            line-height: 1.1;
+            font-weight: bold;
+        }
+        
+        .two-lines {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            line-height: 1.1;
+            font-size: 0.9em;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            padding: 0.2em;
+        }
+
+        /* Vista alternativa */
+        #alt-controls {
+            display: none;
+        }
+        
+        #alt-controls.visible {
+            display: grid;
+        }
+        
+        #main-controls.hidden {
+            display: none;
+        }
+
+        /* Ajustes para diferentes tamaños de pantalla */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0.5em;
+                width: 100%;
+            }
+            
+            .embryo-player {
+                padding: 0.8em;
+                width: calc(100% - 1em);
+                margin: 0 auto;
+            }
+            
+            .main-grid {
+                gap: 0.5em;
+            }
+            
+            .controls-container {
+                gap: 0.5em;
+                margin: 0.5em 0;
+            }
+            
+            .step-button {
+                font-size: 0.9em;
+                padding: 0.3em;
+            }
+            
+            .knob-label {
+                font-size: 0.8em;
+                height: 2.2em;
+            }
+            
+            .control-display-label {
+                font-size: 0.8em;
+            }
+            
+            .control-display-value {
+                font-size: 0.9em;
+                width: 2.8em;
+            }
+            
+            .arrow-button {
+                width: 1.6em;
+                height: 1.6em;
+                font-size: 0.8em;
+            }
+            
+            .two-lines {
+                font-size: 0.8em;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .embryo-player {
+                max-width: 28em;
+                padding: 1.2em;
+            }
+            
+            .main-grid {
+                gap: 0.8em;
+            }
+            
+            .controls-container {
+                gap: 0.8em;
+                margin: 0.8em 0;
+            }
+            
+            .step-button {
+                font-size: 1.1em;
+                padding: 0.5em;
+            }
+            
+            .knob-label {
+                font-size: 1em;
+            }
+            
+            .control-display-label {
+                font-size: 1em;
+            }
+            
+            .control-display-value {
+                font-size: 1.1em;
+                width: 3.2em;
+            }
+            
+            .arrow-button {
+                width: 2em;
+                height: 2em;
+                font-size: 1em;
+            }
+            
+            .two-lines {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="embryo-player">
+            <!-- Vista principal -->
+            <div class="main-grid" id="main-controls">
+                <!-- Perillas con el nuevo estilo - Vista inicial: SAMPLE, IN, OUT, VOLUME -->
+                <div class="knob-wrapper">
+                    <div class="knob-label">SAMPLE</div>
+                    <div class="knob-square">
+                        <div class="control-knob" id="sample-knob">
+                            <div class="knob-line"></div>
+                        </div>
+                    </div>
+                    <div class="knob-value" id="sample-value">50%</div>
+                </div>
+                
+                <div class="knob-wrapper">
+                    <div class="knob-label">IN</div>
+                    <div class="knob-square">
+                        <div class="control-knob" id="in-knob">
+                            <div class="knob-line"></div>
+                        </div>
+                    </div>
+                    <div class="knob-value" id="in-value">50%</div>
+                </div>
+                
+                <div class="knob-wrapper">
+                    <div class="knob-label">OUT</div>
+                    <div class="knob-square">
+                        <div class="control-knob" id="out-knob">
+                            <div class="knob-line"></div>
+                        </div>
+                    </div>
+                    <div class="knob-value" id="out-value">50%</div>
+                </div>
+                
+                <div class="knob-wrapper">
+                    <div class="knob-label">VOLUME</div>
+                    <div class="knob-square">
+                        <div class="control-knob" id="volume-knob">
+                            <div class="knob-line"></div>
+                        </div>
+                    </div>
+                    <div class="knob-value" id="volume-value">50%</div>
+                </div>
+                
+                <!-- Controles de Tempo, Pattern y Bar/Beat -->
+                <div class="controls-container">
+                    <div class="control-display-group">
+                        <div class="control-display-label">TEMPO</div>
+                        <div class="control-value-container">
+                            <div class="arrow-button" id="tempo-down">◀</div>
+                            <div class="control-display-value" id="tempo-value">96</div>
+                            <div class="arrow-button" id="tempo-up">▶</div>
+                        </div>
+                    </div>
+                    <div class="control-display-group">
+                        <div class="control-display-label">PATTERN</div>
+                        <div class="control-value-container">
+                            <div class="arrow-button" id="pattern-down">◀</div>
+                            <div class="control-display-value" id="pattern-value">01</div>
+                            <div class="arrow-button" id="pattern-up">▶</div>
+                        </div>
+                    </div>
+                    <div class="control-display-group">
+                        <div class="control-display-label">BAR / BEAT</div>
+                        <div class="control-value-container">
+                            <div class="arrow-button" id="barbeat-down">◀</div>
+                            <div class="control-display-value" id="barbeat-value">1.1</div>
+                            <div class="arrow-button" id="barbeat-up">▶</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botones -->
+                <div class="step-button symbol-button toggle-button" id="mode-toggle">▲</div>
+                <div class="step-button symbol-button">■</div>
+                <div class="step-button symbol-button">▶</div>
+                <div class="step-button symbol-button">●</div>
+                
+                <div class="step-button">01</div>
+                <div class="step-button">02</div>
+                <div class="step-button">03</div>
+                <div class="step-button">04</div>
+                
+                <div class="step-button">05</div>
+                <div class="step-button">06</div>
+                <div class="step-button">07</div>
+                <div class="step-button">08</div>
+                
+                <div class="step-button">09</div>
+                <div class="step-button">10</div>
+                <div class="step-button">11</div>
+                <div class="step-button">12</div>
+                
+                <div class="step-button">13</div>
+                <div class="step-button">14</div>
+                <div class="step-button">15</div>
+                <div class="step-button">16</div>
+            </div>
+
+            <!-- Vista alternativa (oculta inicialmente) -->
+            <div class="main-grid hidden" id="alt-controls">
+                <!-- Perillas (modo alternativo) - Vista alternativa: DISTORT, CUTOFF, RES, REVERB -->
+                <div class="knob-wrapper">
+                    <div class="knob-label">DISTORT</div>
+                    <div class="knob-square">
+                        <div class="control-knob" id="alt-sample-knob">
+                            <div class="knob-line"></div>
+                        </div>
+                    </div>
+                    <div class="knob-value" id="alt-sample-value">50%</div>
+                </div>
+                
+                <div class="knob-wrapper">
+                    <div class="knob-label">CUTOFF</div>
+                    <div class="knob-square">
+                        <div class="control-knob" id="alt-in-knob">
+                            <div class="knob-line"></div>
+                        </div>
+                    </div>
+                    <div class="knob-value" id="alt-in-value">50%</div>
+                </div>
+                
+                <div class="knob-wrapper">
+                    <div class="knob-label">RES</div>
+                    <div class="knob-square">
+                        <div class="control-knob" id="alt-out-knob">
+                            <div class="knob-line"></div>
+                        </div>
+                    </div>
+                    <div class="knob-value" id="alt-out-value">50%</div>
+                </div>
+                
+                <div class="knob-wrapper">
+                    <div class="knob-label">REVERB</div>
+                    <div class="knob-square">
+                        <div class="control-knob" id="alt-volume-knob">
+                            <div class="knob-line"></div>
+                        </div>
+                    </div>
+                    <div class="knob-value" id="alt-volume-value">50%</div>
+                </div>
+                
+                <!-- Controles de Tempo, Pattern y Bar/Beat (modo alternativo) -->
+                <div class="controls-container">
+                    <div class="control-display-group">
+                        <div class="control-display-label">TEMPO</div>
+                        <div class="control-value-container">
+                            <div class="arrow-button" id="alt-tempo-down">◀</div>
+                            <div class="control-display-value" id="alt-tempo-value">96</div>
+                            <div class="arrow-button" id="alt-tempo-up">▶</div>
+                        </div>
+                    </div>
+                    <div class="control-display-group">
+                        <div class="control-display-label">PATTERN</div>
+                        <div class="control-value-container">
+                            <div class="arrow-button" id="alt-pattern-down">◀</div>
+                            <div class="control-display-value" id="alt-pattern-value">01</div>
+                            <div class="arrow-button" id="alt-pattern-up">▶</div>
+                        </div>
+                    </div>
+                    <div class="control-display-group">
+                        <div class="control-display-label">BAR / BEAT</div>
+                        <div class="control-value-container">
+                            <div class="arrow-button" id="alt-barbeat-down">◀</div>
+                            <div class="control-display-value" id="alt-barbeat-value">1.1</div>
+                            <div class="arrow-button" id="alt-barbeat-up">▶</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botones alternativos con texto en dos líneas - TODOS con la misma clase step-button -->
+                <div class="step-button symbol-button toggle-button active" id="mode-toggle-alt">▲</div>
+                <div class="step-button">UNDO</div>
+                <div class="step-button two-lines">CLEAR<br>PATTERN</div>
+                <div class="step-button two-lines">MIC<br>REC</div>
+                
+                <div class="step-button two-lines">BANK<br>A</div>
+                <div class="step-button two-lines">BANK<br>B</div>
+                <div class="step-button two-lines">BANK<br>C</div>
+                <div class="step-button two-lines">BANK<br>D</div>
+                
+                <div class="step-button two-lines">QUANTIZE<br>ON/OFF</div>
+                <div class="step-button two-lines">SWING<br>%</div>
+                <div class="step-button two-lines">STEP<br>SEQ</div>
+                <div class="step-button">SET UP</div>
+                
+                <div class="step-button two-lines">PTN<br>&lt;&lt;</div>
+                <div class="step-button two-lines">STEP<br>&lt;</div>
+                <div class="step-button two-lines">STEP<br>&gt;</div>
+                <div class="step-button two-lines">PTN<br>&gt;&gt;</div>
+                
+                <div class="step-button two-lines">LOAD<br>KIT</div>
+                <div class="step-button two-lines">LOAD<br>SAMPLE</div>
+                <div class="step-button two-lines">TAP<br>TEMPO</div>
+                <div class="step-button">HELP!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para crear perillas interactivas
+        function setupKnob(knobId, valueId) {
+            const knob = document.getElementById(knobId);
+            const knobLine = knob.querySelector('.knob-line');
+            const valueDisplay = document.getElementById(valueId);
+            
+            let isDragging = false;
+            let currentAngle = 45;
+            
+            knobLine.style.transform = `translateY(-50%) rotate(${currentAngle}deg)`;
+            
+            knob.addEventListener('mousedown', function(e) {
+                isDragging = true;
+                const rect = this.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180 / Math.PI;
+                currentAngle = angle - 45;
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                
+                const rect = knob.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                let angle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180 / Math.PI;
+                
+                angle = angle - currentAngle;
+                if (angle < 0) angle += 360;
+                if (angle > 360) angle -= 360;
+                
+                let limitedAngle = Math.max(45, Math.min(angle, 315));
+                
+                knobLine.style.transform = `translateY(-50%) rotate(${limitedAngle}deg)`;
+                
+                const percent = Math.round(((limitedAngle - 45) / 270) * 100);
+                valueDisplay.textContent = `${percent}%`;
+            });
+            
+            document.addEventListener('mouseup', function() {
+                isDragging = false;
+            });
+            
+            knob.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+            });
+        }
+        
+        // Configurar las perillas principales
+        setupKnob('sample-knob', 'sample-value');
+        setupKnob('in-knob', 'in-value');
+        setupKnob('out-knob', 'out-value');
+        setupKnob('volume-knob', 'volume-value');
+        
+        // Configurar las perillas alternativas
+        setupKnob('alt-sample-knob', 'alt-sample-value');
+        setupKnob('alt-in-knob', 'alt-in-value');
+        setupKnob('alt-out-knob', 'alt-out-value');
+        setupKnob('alt-volume-knob', 'alt-volume-value');
+        
+        // Control de valores con flechas
+        let tempoValue = 96;
+        let patternValue = 1;
+        let barValue = 1;
+        let beatValue = 1;
+        
+        function updateTempo(value) {
+            tempoValue = Math.max(0, Math.min(1000, value));
+            document.getElementById('tempo-value').textContent = tempoValue;
+            document.getElementById('alt-tempo-value').textContent = tempoValue;
+        }
+        
+        function updatePattern(value) {
+            patternValue = Math.max(1, Math.min(99, value));
+            const formattedValue = patternValue.toString().padStart(2, '0');
+            document.getElementById('pattern-value').textContent = formattedValue;
+            document.getElementById('alt-pattern-value').textContent = formattedValue;
+        }
+        
+        function updateBarBeat() {
+            const formattedValue = `${barValue}.${beatValue}`;
+            document.getElementById('barbeat-value').textContent = formattedValue;
+            document.getElementById('alt-barbeat-value').textContent = formattedValue;
+        }
+        
+        // Configurar eventos para controles principales
+        document.getElementById('tempo-up').addEventListener('click', () => updateTempo(tempoValue + 1));
+        document.getElementById('tempo-down').addEventListener('click', () => updateTempo(tempoValue - 1));
+        document.getElementById('pattern-up').addEventListener('click', () => updatePattern(patternValue + 1));
+        document.getElementById('pattern-down').addEventListener('click', () => updatePattern(patternValue - 1));
+        
+        document.getElementById('barbeat-up').addEventListener('click', () => {
+            if (beatValue < 4) {
+                beatValue++;
+            } else if (barValue < 4) {
+                barValue++;
+                beatValue = 1;
+            } else {
+                barValue = 1;
+                beatValue = 1;
+            }
+            updateBarBeat();
+        });
+        
+        document.getElementById('barbeat-down').addEventListener('click', () => {
+            if (beatValue > 1) {
+                beatValue--;
+            } else if (barValue > 1) {
+                barValue--;
+                beatValue = 4;
+            } else {
+                barValue = 4;
+                beatValue = 4;
+            }
+            updateBarBeat();
+        });
+        
+        // Configurar eventos para controles alternativos
+        document.getElementById('alt-tempo-up').addEventListener('click', () => updateTempo(tempoValue + 1));
+        document.getElementById('alt-tempo-down').addEventListener('click', () => updateTempo(tempoValue - 1));
+        document.getElementById('alt-pattern-up').addEventListener('click', () => updatePattern(patternValue + 1));
+        document.getElementById('alt-pattern-down').addEventListener('click', () => updatePattern(patternValue - 1));
+        
+        document.getElementById('alt-barbeat-up').addEventListener('click', () => {
+            if (beatValue < 4) {
+                beatValue++;
+            } else if (barValue < 4) {
+                barValue++;
+                beatValue = 1;
+            } else {
+                barValue = 1;
+                beatValue = 1;
+            }
+            updateBarBeat();
+        });
+        
+        document.getElementById('alt-barbeat-down').addEventListener('click', () => {
+            if (beatValue > 1) {
+                beatValue--;
+            } else if (barValue > 1) {
+                barValue--;
+                beatValue = 4;
+            } else {
+                barValue = 4;
+                beatValue = 4;
+            }
+            updateBarBeat();
+        });
+        
+        // Script para hacer interactivos los botones de steps
+        document.querySelectorAll('.step-button').forEach(button => {
+            button.addEventListener('click', function() {
+                if (!this.id.includes('mode-toggle')) {
+                    this.classList.toggle('active');
+                }
+            });
+        });
+        
+        // Toggle entre vistas de controles
+        let altViewActive = false;
+        const toggleBtn = document.getElementById('mode-toggle');
+        const toggleBtnAlt = document.getElementById('mode-toggle-alt');
+        const mainControls = document.getElementById('main-controls');
+        const altControls = document.getElementById('alt-controls');
+        
+        function toggleView() {
+            if (altViewActive) {
+                // Volver a vista principal
+                mainControls.classList.remove('hidden');
+                altControls.classList.remove('visible');
+                toggleBtn.classList.remove('active');
+            } else {
+                // Cambiar a vista alternativa
+                mainControls.classList.add('hidden');
+                altControls.classList.add('visible');
+                toggleBtn.classList.add('active');
+                toggleBtnAlt.classList.add('active');
+            }
+            
+            altViewActive = !altViewActive;
+        }
+        
+        toggleBtn.addEventListener('click', toggleView);
+        toggleBtnAlt.addEventListener('click', toggleView);
+    </script>
+</body>
+</html>
