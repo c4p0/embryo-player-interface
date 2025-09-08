@@ -1,0 +1,391 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Courier New', monospace;
+}
+
+body {
+    background-color: #000;
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: 0.5em;
+}
+
+.container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.embryo-player {
+    width: 100%;
+    max-width: 25em;
+    background-color: #1a1a1a;
+    padding: 1em;
+    margin: 0 auto;
+    border-radius: 0.5em;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6em;
+    width: 100%;
+}
+
+.knob-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    aspect-ratio: 1/1;
+}
+
+.knob-label {
+    font-size: 0.9em;
+    margin-bottom: 0.3em;
+    color: #cccccc;
+    text-align: center;
+    height: 2.4em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.knob-square {
+    width: 100%;
+    aspect-ratio: 1;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.control-knob {
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #000;
+    border: 0.125em solid #fff;
+    position: relative;
+}
+
+.knob-line {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40%;
+    height: 0.125em;
+    background-color: #fff;
+    transform-origin: left center;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.knob-value {
+    font-size: 0.9em;
+    color: #ffffff;
+    background: #222;
+    padding: 0.3em 0.4em;
+    border-radius: 0.25em;
+    border: 0.0625em solid #aaaaaa;
+    width: 80%;
+    text-align: center;
+    margin-top: 0.3em;
+}
+
+.controls-container {
+    grid-column: 1 / span 4;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6em;
+    margin: 0.6em 0;
+    width: 100%;
+}
+
+.control-display-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 0.125em solid #ffffff;
+    border-radius: 0.3em;
+    padding: 0;
+    background: #000;
+    overflow: hidden;
+    width: 100%;
+}
+
+.control-display-label {
+    font-size: 0.9em;
+    margin-bottom: 0;
+    color: #000000;
+    text-align: center;
+    background: #ffffff;
+    width: 100%;
+    padding: 0.3em 0;
+    font-weight: bold;
+}
+
+.control-value-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    justify-content: center;
+    padding: 0.5em 0.3em;
+}
+
+.arrow-button {
+    background: #ffffff;
+    border: 0.0625em solid #000;
+    color: #000;
+    width: 1.8em;
+    height: 1.8em;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 0.25em;
+    font-size: 0.9em;
+    user-select: none;
+    font-weight: bold;
+}
+
+.arrow-button:hover {
+    background: #cccccc;
+}
+
+.control-display-value {
+    font-size: 1em;
+    font-weight: bold;
+    color: #000000;
+    width: 3em;
+    text-align: center;
+    padding: 0.3em;
+    background: #ffffff;
+    border-radius: 0.3em;
+    border: 0.0625em solid #000;
+    margin: 0 0.25em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-button {
+    background-color: #222;
+    border: 0.125em solid #ffffff;
+    border-radius: 0.3em;
+    aspect-ratio: 1/1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #ffffff;
+    text-align: center;
+    padding: 0.4em;
+    line-height: 1.2;
+    width: 100%;
+}
+
+.step-button:hover {
+    background-color: #444;
+}
+
+.step-button.active {
+    background-color: #ffffff;
+    color: #000;
+    box-shadow: 0 0 0.6em rgba(255, 255, 255, 0.7);
+}
+
+.toggle-button.active {
+    background-color: #ffffff;
+    color: #000;
+    box-shadow: 0 0 0.6em rgba(255, 255, 255, 0.7);
+}
+
+.symbol-button {
+    font-size: 1.4em;
+}
+
+.hidden {
+    display: none;
+}
+
+.icon-text-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.button-icon {
+    font-size: 1.2em;
+    margin-bottom: 0.2em;
+}
+
+.button-text {
+    font-size: 0.9em;
+    line-height: 1.1;
+    font-weight: bold;
+}
+
+.two-lines {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    line-height: 1.1;
+    font-size: 0.9em;
+    width: 100%;
+    text-align: center;
+    font-weight: bold;
+    padding: 0.2em;
+}
+
+/* Vista alternativa */
+#alt-controls {
+    display: none;
+}
+
+#alt-controls.visible {
+    display: grid;
+}
+
+#main-controls.hidden {
+    display: none;
+}
+
+/* Ajustes para diferentes tamaños de pantalla */
+@media (max-width: 480px) {
+    body {
+        padding: 0.3em;
+    }
+    
+    .container {
+        padding: 0;
+    }
+    
+    .embryo-player {
+        padding: 0.8em;
+        width: 100%;
+        margin: 0 auto;
+    }
+    
+    .main-grid {
+        gap: 0.5em;
+    }
+    
+    .controls-container {
+        gap: 0.5em;
+        margin: 0.5em 0;
+    }
+    
+    .step-button {
+        font-size: 0.9em;
+        padding: 0.3em;
+    }
+    
+    .knob-label {
+        font-size: 0.8em;
+        height: 2.2em;
+    }
+    
+    .control-display-label {
+        font-size: 0.8em;
+    }
+    
+    .control-display-value {
+        font-size: 0.9em;
+        width: 2.8em;
+    }
+    
+    .arrow-button {
+        width: 1.6em;
+        height: 1.6em;
+        font-size: 0.8em;
+    }
+    
+    .two-lines {
+        font-size: 0.8em;
+    }
+    
+    .symbol-button {
+        font-size: 1.2em;
+    }
+}
+
+@media (min-width: 481px) and (max-width: 767px) {
+    .embryo-player {
+        max-width: 25em;
+    }
+    
+    .main-grid {
+        gap: 0.6em;
+    }
+    
+    .controls-container {
+        gap: 0.6em;
+        margin: 0.6em 0;
+    }
+    
+    .symbol-button {
+        font-size: 1.4em;
+    }
+}
+
+@media (min-width: 768px) {
+    .embryo-player {
+        max-width: 28em;
+        padding: 1.2em;
+    }
+    
+    .main-grid {
+        gap: 0.8em;
+    }
+    
+    .controls-container {
+        gap: 0.8em;
+        margin: 0.8em 0;
+    }
+    
+    .step-button {
+        font-size: 1.1em;
+        padding: 0.5em;
+    }
+    
+    .knob-label {
+        font-size: 1em;
+    }
+    
+    .control-display-label {
+        font-size: 1em;
+    }
+    
+    .control-display-value {
+        font-size: 1.1em;
+        width: 3.2em;
+    }
+    
+    .arrow-button {
+        width: 2em;
+        height: 2em;
+        font-size: 1em;
+    }
+    
+    .two-lines {
+        font-size: 1em;
+    }
+    
+    .symbol-button {
+        font-size: 1.4em;
+    }
+}
